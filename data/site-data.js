@@ -155,26 +155,26 @@ const SITE_DATA = {
         name: { en: "Odawara (小田原)", zh: "小田原" },
         days: { en: "Day 4", zh: "第 4 天" },
         desc: {
-          en: "Odawara Castle Park and seafood lunch at Totoco Odawara",
-          zh: "小田原城址公園及 TOTOCO 小田原海鮮午餐"
+          en: "Odawara Castle Park and booked 14:00 seafood lunch at Totoco Odawara",
+          zh: "小田原城址公園及已預訂 14:00 TOTOCO 小田原海鮮午餐"
         },
         lat: 35.235, lng: 139.138,
         color: "var(--marker-nagoya)", markerClass: "marker-nagoya"
       },
       {
         code: "05",
-        label: "SHN",
-        kanji: "湘南",
-        hiragana: "しょうなん",
-        romaji: "Shonan Coast",
+        label: "YKH",
+        kanji: "横浜",
+        hiragana: "よこはま",
+        romaji: "Yokohama",
         dotClass: "nara",
-        name: { en: "Shonan Coast (湘南海岸)", zh: "湘南海岸" },
-        days: { en: "Day 4 (choose one)", zh: "第 4 天（三選一）" },
+        name: { en: "Yokohama (横浜)", zh: "橫濱" },
+        days: { en: "Day 4 (optional stop)", zh: "第 4 天（可選中途站）" },
         desc: {
-          en: "Your choice on the page: Kamakura, Enoshima or Yokohama on the drive back",
-          zh: "於網頁選擇回程景點：鎌倉、江之島或橫濱"
+          en: "Evening stop at Yokohama (Red Brick Warehouse & Chinatown), optional Enoshima illuminations, or direct return to Tokyo",
+          zh: "回程可選橫濱夜遊（紅磚倉庫及中華街）、江之島點燈或直返東京"
         },
-        lat: 35.31, lng: 139.5,
+        lat: 35.4531, lng: 139.6428,
         color: "var(--marker-nara)", markerClass: "marker-nara"
       },
       {

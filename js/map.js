@@ -168,7 +168,7 @@ function initRouteMap() {
     const stops = getActiveStops();
     if (!stops || !stops.length) return;
 
-    // One self-drive loop: Tokyo -> Kawaguchiko -> Hakone -> Odawara -> Shonan coast -> Tokyo Hamamatsucho
+    // One self-drive loop: Tokyo -> Kawaguchiko -> Hakone -> Odawara -> Yokohama -> Tokyo Hamamatsucho
     addLine('route-drive',
       stops.map(s => [s.lng, s.lat]),
       getPaletteColor('--route-drive', dark ? '#60BBFF' : '#075AAA'), 3.2, 0.85, [3, 2]);

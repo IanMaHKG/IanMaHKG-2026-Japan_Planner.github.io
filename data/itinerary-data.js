@@ -528,8 +528,8 @@ const ITINERARY_DATA = [
       }
     },
     "title": {
-      "en": "Owakudani (大涌谷), Odawara (小田原) Seafood & a Coastal Choice — Return the Car in Tokyo",
-      "zh": "大涌谷、小田原海鮮午餐與海岸之選，傍晚返回東京還車"
+      "en": "Owakudani (大涌谷), Odawara (小田原) 14:00 Seafood Lunch & Return to Tokyo",
+      "zh": "大涌谷、小田原 14:00 海鮮午餐與橫濱返東京還車"
     },
     "tags": [
       {
@@ -542,6 +542,11 @@ const ITINERARY_DATA = [
       },
       {
         "type": "special",
+        "en": "🍣 Lunch booked 14:00",
+        "zh": "🍣 已預訂 14:00 午餐"
+      },
+      {
+        "type": "special",
         "en": "⏰ Car return by 20:00",
         "zh": "⏰ 20:00 前還車"
       }
@@ -549,66 +554,104 @@ const ITINERARY_DATA = [
     "blocks": [
       {
         "time": {
-          "en": "🌅 Morning",
-          "zh": "🌅 早上"
+          "en": "🌅 Morning & Midday",
+          "zh": "🌅 早上與中午"
         },
         "activity": {
           "title": {
-            "en": "Owakudani (大涌谷) & a Gentle Morning Stop",
-            "zh": "大涌谷與悠閒的上午景點"
+            "en": "Owakudani (大涌谷) & Odawara Castle Park (小田原城址公園) — Plus One Morning Choice",
+            "zh": "大涌谷與小田原城址公園 — 連自選上午行程"
           },
           "desc": {
-            "en": "Start at <strong>Owakudani</strong>, the steaming volcanic valley, and try the famous black eggs (<em>kuro tamago</em>). Then choose one gentle morning stop with the toggle below — the main choice is <strong>Odawara Castle Park</strong> (on the way down to lunch), while <strong>Hakone Shrine</strong> sits on Lake Ashi's southern shore, so it does not repeat yesterday's northern-shore sunset stop.",
-            "zh": "先到冒著白煙的火山地熱谷<strong>大涌谷</strong>，品嚐著名的黑玉子。之後可用下方切換按鈕選擇一個輕鬆的上午景點 — 首選為順路下山的<strong>小田原城址公園</strong>；另一選擇<strong>箱根神社</strong>位於蘆之湖南岸，與昨日北岸日落景點不重複。"
+            "en": "With lunch booked for <strong>14:00</strong>, you have an unhurried 5-hour window from Gora to Odawara. Visit <strong>Owakudani</strong> for the steaming volcanic valley and black eggs (<em>kuro tamago</em>), then use the toggle below to choose between a slower hotel morning or one extra Hakone stop before driving down to <strong>Odawara Castle Park</strong> (just 5–10 minutes from Totoco Odawara).",
+            "zh": "午餐已預訂於 <strong>14:00</strong>，由強羅出發往小田原共有約 5 小時充裕時間。先遊覽冒著白煙的火山地熱谷<strong>大涌谷</strong>並品嚐黑玉子，之後可用下方切換按鈕選擇悠閒酒店早上，或加遊一個箱根景點，再下山到距離 TOTOCO 小田原僅 5–10 分鐘車程的<strong>小田原城址公園</strong>。"
           },
           "meal": {
             "icon": "🍳",
-            "en": "<strong>Breakfast:</strong> At the hotel or a nearby Gora café (e.g. Coffee Camp near Gora Station) — check your confirmation to see whether breakfast is included.",
-            "zh": "<strong>早餐：</strong> 於酒店或強羅站附近咖啡店（如 Coffee Camp）享用 — 請查閱訂房確認電郵了解是否已含早餐。"
+            "en": "<strong>Breakfast &amp; Mid-Morning Snack:</strong> At the hotel or a nearby Gora café (e.g. Coffee Camp near Gora Station — check your confirmation for breakfast), plus a light mid-morning snack such as Owakudani black eggs and a hot drink to bridge the gap to your 14:00 lunch.",
+            "zh": "<strong>早餐與上午小食：</strong> 於酒店或強羅站附近咖啡店（如 Coffee Camp）享用（請查閱訂房確認電郵了解是否已含早餐）；上午可在大涌谷買黑玉子及熱飲墊肚，輕鬆銜接 14:00 的午餐。"
           },
           "options": [
             {
               "label": {
-                "en": "⭐ Main choice: Odawara Castle Park",
-                "zh": "⭐ 首選：小田原城址公園"
+                "en": "⭐ 1. Relaxed Hotel Morning (Recommended)",
+                "zh": "⭐ 1. 悠閒酒店早上（首選）"
               },
               "places": [
+                {
+                  "name": {
+                    "en": "Unhurried Onsen &amp; Check-Out (WPU HOTEL Hakone, Gora)",
+                    "zh": "強羅 WPU HOTEL Hakone 悠閒早湯與退房"
+                  },
+                  "desc": {
+                    "en": "Enjoy a gentle morning soak and breakfast before heading to Owakudani around 09:30–10:00, keeping the pace senior-friendly.",
+                    "zh": "先在酒店從容浸早湯及享用早餐，約 09:30–10:00 出發往大涌谷，步調最輕鬆。"
+                  }
+                },
                 {
                   "name": {
                     "en": "Odawara Castle Park (小田原城址公園)",
                     "zh": "小田原城址公園"
                   },
                   "desc": {
-                    "en": "Reconstructed samurai castle keep with flat castle grounds and views over Sagami Bay (confirm lift access to the upper floors on the official site).",
-                    "zh": "重建的武士城天守閣，城址公園地勢平坦，可遠眺相模灣（請先於官方網站確認天守閣升降機使用情況）。"
+                    "en": "Arrive around midday for a relaxed stroll around the flat castle grounds and Sagami Bay views (confirm lift access to the upper keep floors on the official site) before the 5–10 minute drive to Totoco Odawara.",
+                    "zh": "約中午抵達，漫步地勢平坦的城址公園並遠眺相模灣（請先於官方網站確認天守閣升降機使用情況），之後駕車 5–10 分鐘即達 TOTOCO 小田原。"
                   }
                 }
               ]
             },
             {
               "label": {
-                "en": "Alternative: Hakone Shrine & Heiwa no Torii",
-                "zh": "備選：箱根神社與平和之鳥居"
+                "en": "2. Extra Stop: Hakone Shrine &amp; Heiwa no Torii",
+                "zh": "2. 加遊：箱根神社與平和之鳥居"
               },
               "places": [
                 {
                   "name": {
-                    "en": "Heiwa no Torii (平和の鳥居)",
-                    "zh": "平和之鳥居"
+                    "en": "Heiwa no Torii (平和の鳥居) &amp; Hakone Shrine (箱根神社)",
+                    "zh": "平和之鳥居與箱根神社"
                   },
                   "desc": {
-                    "en": "Vermilion torii gate standing in Lake Ashi, reached by a flat lakeside path on the southern shore.",
-                    "zh": "矗立於蘆之湖中的朱紅鳥居，沿南岸平坦湖畔步道即可到達。"
+                    "en": "After Owakudani, drive ~15 minutes to Lake Ashi's southern shore (not repeating yesterday's northern-shore stop). Reach the lakeside vermilion torii gate by a flat path; the shrine's main hall involves steps, so skip it if it feels tiring.",
+                    "zh": "離開大涌谷後駕車約 15 分鐘往蘆之湖南岸（與昨日北岸日落不重複）。沿平坦湖畔步道即可到達朱紅鳥居；神社本殿參道設有石階，如感疲倦可略過。"
                   }
                 },
                 {
                   "name": {
-                    "en": "Hakone Shrine (箱根神社)",
-                    "zh": "箱根神社"
+                    "en": "Odawara Castle Park (小田原城址公園)",
+                    "zh": "小田原城址公園"
                   },
                   "desc": {
-                    "en": "Ancient cedar-lined shrine; the approach involves steps, so skip the main hall if it feels tiring.",
-                    "zh": "古杉環繞的古老神社，參道設有石階，如感疲倦可略過本殿。"
+                    "en": "Drive ~40 minutes down to Odawara for a gentle midday stroll through the flat castle park before heading to Totoco Odawara for 14:00.",
+                    "zh": "下山駕車約 40 分鐘抵達小田原，中午於平坦的城址公園輕鬆散步，再前往 TOTOCO 小田原享用 14:00 午餐。"
+                  }
+                }
+              ]
+            },
+            {
+              "label": {
+                "en": "3. Extra Stop: Hakone Open-Air Museum",
+                "zh": "3. 加遊：箱根雕刻之森美術館"
+              },
+              "places": [
+                {
+                  "name": {
+                    "en": "The Hakone Open-Air Museum (彫刻の森美術館)",
+                    "zh": "箱根雕刻之森美術館"
+                  },
+                  "desc": {
+                    "en": "About 15 minutes from Owakudani — an outdoor sculpture park with the Picasso Pavilion, mountain backdrop, hot-spring foot bath and paved, accessible paths.",
+                    "zh": "距離大涌谷約 15 分鐘車程 — 戶外雕塑公園設有畢加索館、群山景致、溫泉足湯及平坦好走的無障礙步道。"
+                  }
+                },
+                {
+                  "name": {
+                    "en": "Odawara Castle Park (小田原城址公園)",
+                    "zh": "小田原城址公園"
+                  },
+                  "desc": {
+                    "en": "Drive ~35 minutes down to Odawara for a brief castle park visit before continuing 5–10 minutes to Totoco Odawara for 14:00.",
+                    "zh": "下山駕車約 35 分鐘到小田原，短暫遊覽城址公園後，再駕車 5–10 分鐘前往 TOTOCO 小田原享用 14:00 午餐。"
                   }
                 }
               ]
@@ -624,19 +667,27 @@ const ITINERARY_DATA = [
               }
             },
             {
+              "lat": 35.2022,
+              "lng": 139.0242,
+              "label": {
+                "en": "Hakone Shrine (Optional)",
+                "zh": "箱根神社（可選）"
+              }
+            },
+            {
+              "lat": 35.2447,
+              "lng": 139.0514,
+              "label": {
+                "en": "Hakone Open-Air Museum (Optional)",
+                "zh": "箱根雕刻之森美術館（可選）"
+              }
+            },
+            {
               "lat": 35.25,
               "lng": 139.1553,
               "label": {
                 "en": "Odawara Castle Park",
                 "zh": "小田原城址公園"
-              }
-            },
-            {
-              "lat": 35.2022,
-              "lng": 139.0242,
-              "label": {
-                "en": "Hakone Shrine (Alternative)",
-                "zh": "箱根神社（備選）"
               }
             }
           ]
@@ -649,99 +700,23 @@ const ITINERARY_DATA = [
         },
         "activity": {
           "title": {
-            "en": "Lunch at Totoco Odawara (漁港の駅 TOTOCO小田原) & a Coastal Choice",
-            "zh": "小田原漁港之驛 TOTOCO 午餐與海岸之選"
+            "en": "Booked 14:00 Lunch at Totoco Odawara (漁港の駅 TOTOCO小田原) & Return-Drive Choice",
+            "zh": "已預訂 14:00 小田原漁港之驛 TOTOCO 午餐與回程之選"
           },
           "desc": {
-            "en": "Enjoy fresh seafood at <strong>Totoco Odawara</strong> by the fishing port (aim for about 12:00). Then pick <strong>one</strong> stop on the drive back to Tokyo using the toggle below. <strong>Leave the coast by about 16:00</strong> so you reach Tokyo before the evening traffic and still have time to return the car by 20:00.",
-            "zh": "在漁港旁的 <strong>TOTOCO 小田原</strong>品嚐新鮮海鮮（建議約 12:00 到達）。之後可用下方切換按鈕，在回東京途中選擇<strong>一個</strong>景點。<strong>請約 16:00 前離開海岸</strong>，以避開傍晚塞車，並預留時間於 20:00 前還車。"
+            "en": "Arrive 10–15 minutes early to park at <strong>Totoco Odawara</strong> for your booked <strong>14:00</strong> seafood lunch (allow ~60–90 minutes, finishing around 15:15–15:30). Because winter sunset is around <strong>16:35</strong>, choose one dusk-friendly return option below — leaving plenty of margin to drop bags at Hamamatsucho, refuel and return the car by <strong>20:00</strong>.",
+            "zh": "請提早 10–15 分鐘到達 <strong>TOTOCO 小田原</strong>泊車，準時享用已預訂的 <strong>14:00</strong> 海鮮午餐（預留約 60–90 分鐘，約 15:15–15:30 結束）。由於冬日日落約在 <strong>16:35</strong>，請用下方切換按鈕選擇合適的黃昏回程方案，並預留充裕時間回濱松町放行李、入油及於 <strong>20:00</strong> 前還車。"
           },
           "meal": {
             "icon": "🍣",
-            "en": "<strong>Lunch:</strong> <strong>Totoco Odawara (漁港の駅 TOTOCO小田原)</strong> — fresh sashimi bowls and grilled seafood from the Odawara fishing port, with seating overlooking Sagami Bay.",
-            "zh": "<strong>午餐：</strong> <strong>漁港の駅 TOTOCO小田原</strong> — 小田原漁港直送的新鮮刺身丼及燒烤海鮮，座位可眺望相模灣。"
+            "en": "<strong>Booked Lunch (14:00):</strong> <strong>Totoco Odawara (漁港の駅 TOTOCO小田原)</strong> — fresh sashimi bowls and grilled seafood from the Odawara fishing port, with seating overlooking Sagami Bay.",
+            "zh": "<strong>已預訂午餐（14:00）：</strong> <strong>漁港の駅 TOTOCO小田原</strong> — 小田原漁港直送的新鮮刺身丼及燒烤海鮮，座位可眺望相模灣。"
           },
           "options": [
             {
               "label": {
-                "en": "1. Kamakura (鎌倉)",
-                "zh": "1. 鎌倉"
-              },
-              "places": [
-                {
-                  "name": {
-                    "en": "Kotoku-in / Great Buddha (高徳院・鎌倉大仏)",
-                    "zh": "高德院・鎌倉大佛"
-                  },
-                  "desc": {
-                    "en": "Monumental 11-metre bronze Buddha in a flat, step-free courtyard.",
-                    "zh": "高 11 米的青銅大佛，庭院地勢平坦，無需上落樓梯。"
-                  }
-                },
-                {
-                  "name": {
-                    "en": "Hasedera Temple (長谷寺)",
-                    "zh": "長谷寺"
-                  },
-                  "desc": {
-                    "en": "Hillside temple with a giant golden Kannon statue, koi ponds and a coastal lookout over Yuigahama Beach.",
-                    "zh": "依山而建的古寺，設有巨型金色觀音像、錦鯉池及可遠眺由比濱的觀景台。"
-                  }
-                },
-                {
-                  "name": {
-                    "en": "Tsurugaoka Hachiman-gu & Komachi-dori (鶴岡八幡宮・小町通)",
-                    "zh": "鶴岡八幡宮與小町通"
-                  },
-                  "desc": {
-                    "en": "Kamakura's grand main shrine, with a lively street of sweets, matcha treats and crafts nearby.",
-                    "zh": "鎌倉的主要神社，附近的小町通有各式傳統甜點、抹茶小食及手工藝品。"
-                  }
-                }
-              ]
-            },
-            {
-              "label": {
-                "en": "2. Enoshima (江の島)",
-                "zh": "2. 江之島"
-              },
-              "places": [
-                {
-                  "name": {
-                    "en": "Enoshima Escar & Samuel Cocking Garden (江の島エスカー・サムエル・コッキング苑)",
-                    "zh": "江之島 Escar 扶梯與 Samuel Cocking 花園"
-                  },
-                  "desc": {
-                    "en": "Outdoor escalators carry you up the island to a botanical garden, so there is no stair-climbing.",
-                    "zh": "戶外扶梯直達島上植物園，無需爬樓梯。"
-                  }
-                },
-                {
-                  "name": {
-                    "en": "Enoshima Sea Candle (江の島シーキャンドル)",
-                    "zh": "江之島 Sea Candle 展望燈塔"
-                  },
-                  "desc": {
-                    "en": "Glass observation lighthouse with 360° views across Sagami Bay towards Mt Fuji.",
-                    "zh": "玻璃展望燈塔，可 360 度遠眺相模灣及富士山。"
-                  }
-                },
-                {
-                  "name": {
-                    "en": "Benzaiten Nakamise-dori (弁財天仲見世通り)",
-                    "zh": "弁財天仲見世通"
-                  },
-                  "desc": {
-                    "en": "Nostalgic island lane known for pressed octopus crackers and whitebait snacks.",
-                    "zh": "懷舊的島上小巷，以壓製章魚煎餅及白飯魚小食聞名。"
-                  }
-                }
-              ]
-            },
-            {
-              "label": {
-                "en": "3. Yokohama (横浜)",
-                "zh": "3. 橫濱"
+                "en": "⭐ 1. Yokohama Evening Stop (Recommended)",
+                "zh": "⭐ 1. 橫濱黃昏夜遊（首選）"
               },
               "places": [
                 {
@@ -750,8 +725,8 @@ const ITINERARY_DATA = [
                     "zh": "橫濱紅磚倉庫"
                   },
                   "desc": {
-                    "en": "Historic harbourfront warehouses with shops, cafés and winter festive markets.",
-                    "zh": "港畔的歷史倉庫建築，設有商店、咖啡店及冬季節慶市集。"
+                    "en": "About 1 hour from Odawara — illuminated historic harbourfront warehouses with shops, cafés and winter atmosphere. Open into the evening.",
+                    "zh": "由小田原駕車約 1 小時 — 入夜後燈光璀璨的港畔歷史倉庫，設有商店、咖啡店及冬日節慶氣氛，傍晚仍開放營業。"
                   }
                 },
                 {
@@ -760,8 +735,8 @@ const ITINERARY_DATA = [
                     "zh": "山下公園"
                   },
                   "desc": {
-                    "en": "Flat seaside promenade with views of the Hikawa Maru liner and the Minato Mirai skyline.",
-                    "zh": "平坦的海濱步道，可欣賞冰川丸及港未來天際線。"
+                    "en": "Flat seaside promenade glowing at dusk with views of the Hikawa Maru liner and the Minato Mirai skyline.",
+                    "zh": "平坦的海濱步道，黃昏至入夜可欣賞冰川丸及港未來迷人天際線。"
                   }
                 },
                 {
@@ -770,8 +745,64 @@ const ITINERARY_DATA = [
                     "zh": "橫濱中華街"
                   },
                   "desc": {
-                    "en": "Japan's largest Chinatown — steamed buns, roasted chestnuts and Chinese pastries to take away.",
-                    "zh": "日本最大的中華街，有熱騰騰的包點、糖炒栗子及中式糕點可供外帶。"
+                    "en": "Japan's largest Chinatown — stroll beneath the lit-up gates for steamed buns, roasted chestnuts or pastries. Leave Yokohama by about 18:00 (~35–45 mins to Hamamatsucho).",
+                    "zh": "日本最大的中華街 — 漫步燈火通明的牌樓，買點熱騰騰的包點、糖炒栗子或中式糕點。建議約 18:00 前離開橫濱（往濱松町車程約 35–45 分鐘）。"
+                  }
+                }
+              ]
+            },
+            {
+              "label": {
+                "en": "2. Direct Drive to Tokyo (Relaxed)",
+                "zh": "2. 直返東京（輕鬆之選）"
+              },
+              "places": [
+                {
+                  "name": {
+                    "en": "Direct via Odawara-Atsugi Road &amp; Tomei Expressway",
+                    "zh": "經小田原厚木道路及東名高速直返東京"
+                  },
+                  "desc": {
+                    "en": "Skip extra stops and drive straight back (~1 hr 20 min – 1 hr 45 min), arriving at Villa Fontaine Tokyo Hamamatsucho around 17:00–17:30 with zero rush on the 20:00 car return.",
+                    "zh": "略過中途站直接返程（車程約 1 小時 20 分至 1 小時 45 分），約 17:00–17:30 抵達濱松町酒店，還車毫無時間壓力。"
+                  }
+                },
+                {
+                  "name": {
+                    "en": "Early Car Return &amp; Relaxed Hamamatsucho Evening",
+                    "zh": "提早還車並於濱松町輕鬆散步"
+                  },
+                  "desc": {
+                    "en": "Unpack, return the car early, and enjoy an unhurried evening stroll towards Shiba Park or a quiet rest at the hotel.",
+                    "zh": "放下行李並提早還車，傍晚可到芝公園一帶散步或在酒店好好休息。"
+                  }
+                }
+              ]
+            },
+            {
+              "label": {
+                "en": "3. Enoshima Sunset &amp; Illuminations (If Ahead of Schedule)",
+                "zh": "3. 江之島日落與冬日點燈（如行程超前）"
+              },
+              "places": [
+                {
+                  "name": {
+                    "en": "Enoshima Escar &amp; Samuel Cocking Garden (江の島エスカー・サムエル・コッキング苑)",
+                    "zh": "江之島 Escar 扶梯與 Samuel Cocking 花園"
+                  },
+                  "desc": {
+                    "en": "About 50 minutes from Odawara — outdoor escalators carry you up without stairs to catch winter sunset and the Shonan no Hoseki illuminations (lights on from 17:00).",
+                    "zh": "由小田原駕車約 50 分鐘 — 乘戶外扶梯輕鬆登山，免爬樓梯欣賞冬日日落及「湘南寶石」冬季點燈（17:00 亮燈）。"
+                  }
+                },
+                {
+                  "name": {
+                    "en": "Enoshima Sea Candle (江の島シーキャンドル)",
+                    "zh": "江之島 Sea Candle 展望燈塔"
+                  },
+                  "desc": {
+                    "en": "Glass observation lighthouse with 360° dusk views across Sagami Bay. Best only if lunch wraps promptly (~15:00) and traffic is light — leave by ~17:45 to keep a safe buffer for the 20:00 car return.",
+                    "zh": "玻璃展望燈塔，可 360 度欣賞相模灣黃昏景色。只建議於午餐準時結束（約 15:00）且路況順暢時前往，並請於約 17:45 前離開，以預留足夠時間於 20:00 前還車。"
                   }
                 }
               ]
@@ -782,24 +813,16 @@ const ITINERARY_DATA = [
               "lat": 35.235,
               "lng": 139.138,
               "label": {
-                "en": "Totoco Odawara",
-                "zh": "漁港の駅 TOTOCO小田原"
-              }
-            },
-            {
-              "lat": 35.3167,
-              "lng": 139.5361,
-              "label": {
-                "en": "Kotoku-in (Kamakura option)",
-                "zh": "高德院（鎌倉選項）"
+                "en": "Totoco Odawara (14:00 Lunch)",
+                "zh": "漁港の駅 TOTOCO小田原（14:00 午餐）"
               }
             },
             {
               "lat": 35.2997,
               "lng": 139.4812,
               "label": {
-                "en": "Enoshima (Enoshima option)",
-                "zh": "江之島（江之島選項）"
+                "en": "Enoshima (Optional)",
+                "zh": "江之島（可選）"
               }
             },
             {
@@ -824,13 +847,13 @@ const ITINERARY_DATA = [
             "zh": "入住東京濱松町酒店並於 20:00 前還車"
           },
           "desc": {
-            "en": "Reach Tokyo by about 18:00. Unload your luggage and check in at <strong>Villa Fontaine Tokyo Hamamatsucho</strong>, refuel the tank near the return shop, then drive the few minutes to the <strong>Nishi-Shimbashi Shop</strong> (1-12-10 Nishishinbashi, Minato-ku) and <strong>return the car by 20:00</strong>. Walk back to the hotel and relax.",
-            "zh": "約 18:00 抵達東京。先到<strong>ヴィラフォンテーヌ東京浜松町</strong>卸下行李並辦理入住，在還車店附近加滿油，再駕車數分鐘前往<strong>西新橋店</strong>（港區西新橋 1-12-10），並<strong>於 20:00 前還車</strong>。之後步行回酒店休息。"
+            "en": "Reach Tokyo between <strong>17:00 and 18:45</strong> (depending on your afternoon choice). Unload your luggage and check in at <strong>Villa Fontaine Tokyo Hamamatsucho</strong>, refuel the tank near the return shop, then drive the few minutes to the <strong>Nishi-Shimbashi Shop</strong> (1-12-10 Nishishinbashi, Minato-ku) and <strong>return the car by 20:00</strong>. Walk back to the hotel and relax.",
+            "zh": "視乎下午行程，約 <strong>17:00 至 18:45</strong> 抵達東京。先到<strong>ヴィラフォンテーヌ東京浜松町</strong>卸下行李並辦理入住，在還車店附近加滿油，再駕車數分鐘前往<strong>西新橋店</strong>（港區西新橋 1-12-10），並<strong>於 20:00 前還車</strong>。之後步行回酒店休息。"
           },
           "meal": {
             "icon": "🍱",
-            "en": "<strong>Dinner:</strong> A casual dinner around Shimbashi or Hamamatsucho — plenty of set-meal restaurants and izakaya are within a 10-minute walk.",
-            "zh": "<strong>晚餐：</strong> 在新橋或濱松町一帶享用輕鬆晚餐 — 步行 10 分鐘內有很多定食店及居酒屋。"
+            "en": "<strong>Light Dinner:</strong> After a late 14:00 seafood lunch, keep dinner light and casual around Shimbashi or Hamamatsucho — plenty of soba, set-meal restaurants and izakaya are within a 10-minute walk.",
+            "zh": "<strong>輕盈晚餐：</strong> 由於 14:00 才享用海鮮午餐，晚上可在新橋或濱松町一帶簡單進食 — 步行 10 分鐘內有很多蕎麥麵店、定食店及居酒屋。"
           },
           "locations": [
             {
@@ -854,8 +877,8 @@ const ITINERARY_DATA = [
       }
     ],
     "tip": {
-      "en": "<strong>💡 Tip:</strong> <strong>20:00 is a firm car-return deadline.</strong> If traffic or the weather turns, skip the coastal stop and drive straight back. Owakudani can close in strong winds or high volcanic-gas levels — check the Hakone Navi website first, and swap in a longer Odawara stop if it is closed.",
-      "zh": "<strong>💡 實用貼士：</strong> <strong>20:00 為還車的嚴格期限。</strong>如遇塞車或天氣轉差，可略過海岸景點直接返回東京。大涌谷可能因強風或火山氣體濃度偏高而封閉，出發前請先查看箱根旅遊網站；如封閉，可延長小田原的行程。"
+      "en": "<strong>💡 Tip:</strong> Two fixed anchors today: <strong>14:00 booked lunch at Totoco Odawara</strong> (arrive 10–15 minutes early to park) and the <strong>firm 20:00 car-return deadline</strong>. Winter sunset is ~16:35; if year-end traffic or weather turns, skip Yokohama or Enoshima and drive straight back to Tokyo. Owakudani can close in strong winds or high volcanic-gas levels — check the Hakone Navi website first, and swap in extra time at the Hakone Open-Air Museum or Odawara Castle Park if it is closed.",
+      "zh": "<strong>💡 實用貼士：</strong> 今日有兩個固定時間點：<strong>14:00 TOTOCO 小田原已預訂午餐</strong>（建議提早 10–15 分鐘到場泊車）及 <strong>20:00 還車嚴格期限</strong>。冬日日落約為 16:35，如遇歲末塞車或天氣轉差，請略過橫濱或江之島直接返回東京。大涌谷可能因強風或火山氣體濃度偏高而封閉，出發前請先查看箱根旅遊網站；如封閉，可延長箱根雕刻之森美術館或小田原城址公園的行程。"
     }
   },
   {

@@ -8,7 +8,7 @@
 
 ## Itinerary & Bookings
 
-**Tokyo** (Days 1–2, 25–27 Dec) → **Lake Kawaguchi, Arakurayama Sengen Park, Lake Yamanaka & Lake Ashi** (Day 3, 27 Dec self-drive) → **Hakone / Owakudani, Odawara (Totoco Odawara lunch) & a Kamakura / Enoshima / Yokohama choice** (Day 4, 28 Dec) → **Tokyo finale & NYE departure** (Days 5–7, 29–31 Dec).
+**Tokyo** (Days 1–2, 25–27 Dec) → **Lake Kawaguchi, Arakurayama Sengen Park, Lake Yamanaka & Lake Ashi** (Day 3, 27 Dec self-drive) → **Hakone / Owakudani, Odawara Castle Park, booked 14:00 Totoco Odawara lunch & a Yokohama / Direct / Enoshima return choice** (Day 4, 28 Dec) → **Tokyo finale & NYE departure** (Days 5–7, 29–31 Dec).
 
 | Booking | Details |
 |---|---|
@@ -29,7 +29,7 @@
 - 📱 **Progressive Web App (PWA)** — Offline support via Service Worker (`sw.js`) and installable web app manifest (`manifest.json`)
 - 🌙 **Dark / Light mode toggle** — persistent across sessions via `localStorage`; maps switch styles automatically (Positron ↔ Fiord)
 - 🚉 **JR Station Sign Route Board** — Authentic Japanese station sign (駅名標) timeline with Kanji, Furigana, Romaji, Station Codes & day badges for the six journey stops
-- 📅 **7 expandable day cards** with morning / afternoon / evening schedules and meal picks, plus on-page **choice toggles** (Day 4: Odawara Castle Park vs Hakone Shrine in the morning, and Kamakura / Enoshima / Yokohama in the afternoon)
+- 📅 **7 expandable day cards** with morning / afternoon / evening schedules and meal picks, plus on-page **choice toggles** (Day 4: relaxed hotel morning vs Hakone Shrine vs Hakone Open-Air Museum before the booked 14:00 lunch, and Yokohama evening stop / Direct drive to Tokyo / Enoshima illuminations after lunch)
 - 🗺️ **Interactive route map** (MapLibre GL JS) — the self-drive loop from Tokyo through Kawaguchiko, Hakone and Odawara to Tokyo Hamamatsucho, with touch-friendly `cooperativeGestures` and `+`/`-` zoom controls on mobile
 - 🗾 **Per-day mini-maps** — lazy-initialised MapLibre map inside each accordion day card, with touch-friendly `cooperativeGestures` and `+`/`-` zoom controls on mobile
 - 🎌 **Senior-friendly Bilingual Switcher** — Always-visible English & Traditional Chinese (`EN | 繁中`) toggle in top navigation bar with high-contrast tactile active pills

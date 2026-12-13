@@ -193,3 +193,81 @@ test('weather.js: patches live Open-Meteo badges for Dec and Jan dates and ignor
   ctx.fetch = async () => { throw new Error('offline'); };
   await assert.doesNotReject(() => ctx.fetchLiveWeather());
 });
+
+test('weather.js: partial 16-day pre-trip window, mid-trip past_days, and post-trip skip', async () => {
+  const RealDate = Date;
+  let currentNow = new RealDate('2026-12-13T19:45:00Z');
+  class FakeDate extends RealDate {
+    constructor(...args) { super(...(args.length ? args : [currentNow.getTime()])); }
+    static now() { return currentNow.getTime(); }
+  }
+
+  const fetchedUrls = [];
+  const badges = {
+    '#day-1 .day-weather': { outerHTML: '<span class="day-weather">curated-1</span>' },
+    '#day-5 .day-weather': { outerHTML: '<span class="day-weather">curated-5</span>' },
+    '#day-7 .day-weather': { outerHTML: '<span class="day-weather">curated-7</span>' },
+  };
+  const itin = [
+    { id: 'day-1', date: 'Dec 25', region: 'tokyo', weather: { icon: '☀️', high: '12°C', low: '4°C', condition: { en: 'Sunny', zh: '晴朗' } } },
+    { id: 'day-5', date: 'Dec 29', region: 'tokyo', weather: { icon: '☀️', high: '12°C', low: '4°C', condition: { en: 'Sunny', zh: '晴朗' } } },
+    { id: 'day-7', date: 'Dec 31', region: 'tokyo', weather: { icon: '☀️', high: '11°C', low: '3°C', condition: { en: 'Sunny', zh: '晴朗' } } },
+  ];
+
+  const ctx = {
+    console: { info: () => {}, warn: () => {} },
+    Date: FakeDate,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    ITINERARY_DATA: itin,
+    weatherBadgeHtml: (d) => `<span class="day-weather">${d.weather.icon} ${d.weather.high}/${d.weather.low}</span>`,
+    document: { querySelector: (s) => badges[s] ?? null },
+    fetch: async (url) => {
+      fetchedUrls.push(url);
+      return {
+        ok: true,
+        json: async () => ({
+          daily: {
+            time: ['2026-12-25', '2026-12-29'],
+            temperature_2m_max: [7.9, null],
+            temperature_2m_min: [2.8, null],
+            weather_code: [66, null],
+          },
+        }),
+      };
+    },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('js/features/weather.js'), ctx);
+
+  // 1. Pre-trip partial window (12 days before Dec 25): forecast_days=16 only, Dec 25 live, Dec 29 null untouched, Dec 31 absent untouched
+  await ctx.fetchLiveWeather();
+  assert.equal(fetchedUrls.length, 1);
+  assert.match(fetchedUrls[0], /forecast_days=16/);
+  assert.doesNotMatch(fetchedUrls[0], /start_date=|end_date=|past_days=/);
+  assert.equal(itin[0].weather.high, '8°C');
+  assert.equal(itin[0].weather.low, '3°C');
+  assert.equal(itin[0].weather.icon, '🌨️');
+  assert.equal(itin[0].weather.condition.en, 'Freezing Rain');
+  assert.equal(itin[0].weather.condition.zh, '凍雨');
+  assert.equal(itin[0].weather._live, true);
+  assert.equal(itin[1].weather.high, '12°C');
+  assert.equal(itin[1].weather._live, undefined);
+  assert.equal(itin[2].weather.high, '11°C');
+  assert.equal(itin[2].weather._live, undefined);
+
+  // 2. Mid-trip (Dec 28): includes past_days=7&forecast_days=16
+  fetchedUrls.length = 0;
+  currentNow = new RealDate('2026-12-28T03:00:00Z');
+  await ctx.fetchLiveWeather();
+  assert.equal(fetchedUrls.length, 1);
+  assert.match(fetchedUrls[0], /past_days=7&forecast_days=16/);
+
+  // 3. Post-trip (Jan 5): makes 0 fetch calls
+  fetchedUrls.length = 0;
+  currentNow = new RealDate('2027-01-05T00:00:00Z');
+  await ctx.fetchLiveWeather();
+  assert.equal(fetchedUrls.length, 0);
+});

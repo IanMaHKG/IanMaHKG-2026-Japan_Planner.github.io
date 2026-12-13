@@ -27,9 +27,13 @@
     51: { icon: '🌦️', en: 'Light Drizzle', zh: '細雨' },
     53: { icon: '🌦️', en: 'Moderate Drizzle', zh: '微雨' },
     55: { icon: '🌧️', en: 'Dense Drizzle', zh: '毛毛雨' },
+    56: { icon: '🌨️', en: 'Freezing Drizzle', zh: '凍毛毛雨' },
+    57: { icon: '🌨️', en: 'Dense Freezing Drizzle', zh: '強凍毛毛雨' },
     61: { icon: '🌧️', en: 'Slight Rain', zh: '小雨' },
     63: { icon: '🌧️', en: 'Moderate Rain', zh: '中雨' },
     65: { icon: '🌧️', en: 'Heavy Rain', zh: '大雨' },
+    66: { icon: '🌨️', en: 'Freezing Rain', zh: '凍雨' },
+    67: { icon: '🌨️', en: 'Heavy Freezing Rain', zh: '強凍雨' },
     71: { icon: '🌨️', en: 'Slight Snow', zh: '小雪' },
     73: { icon: '❄️', en: 'Moderate Snow', zh: '降雪' },
     75: { icon: '❄️', en: 'Heavy Snow', zh: '大雪' },
@@ -39,7 +43,9 @@
     82: { icon: '⛈️', en: 'Violent Showers', zh: '強烈陣雨' },
     85: { icon: '🌨️', en: 'Snow Showers', zh: '陣雪' },
     86: { icon: '❄️', en: 'Heavy Snow Showers', zh: '強陣雪' },
-    95: { icon: '⛈️', en: 'Thunderstorm', zh: '雷暴' }
+    95: { icon: '⛈️', en: 'Thunderstorm', zh: '雷暴' },
+    96: { icon: '⛈️', en: 'Thunderstorm & Hail', zh: '雷暴夾冰雹' },
+    99: { icon: '⛈️', en: 'Heavy Hailstorm', zh: '強雷暴冰雹' }
   };
 
   function parseDateToIso(dateStr) {
@@ -74,25 +80,18 @@
     // Open-Meteo free forecast limit: 16 days ahead
     const now = new Date();
     const maxHorizon = new Date(now.getTime() + 16 * 24 * 60 * 60 * 1000);
-    const tripStart = new Date(startDateIso + 'T00:00:00');
+    const tripStart = new Date(startDateIso + 'T00:00:00+09:00');
+    const tripEnd   = new Date(endDateIso   + 'T23:59:59+09:00');
 
     const isSimulate = !!opts.simulate;
-    const isWithinWindow = tripStart <= maxHorizon;
+    const isWithinWindow = tripStart <= maxHorizon && now <= tripEnd;
 
     if (!isWithinWindow && !isSimulate) {
       console.info('[weather] Live Open-Meteo forecast activates 16 days before departure. Displaying curated winter forecast.');
       return;
     }
 
-    // Determine query date range (if simulated test, query today through next few days)
-    let qStart = startDateIso;
-    let qEnd = endDateIso;
-    if (isSimulate) {
-      const today = now.toISOString().slice(0, 10);
-      const future = new Date(now.getTime() + (itin.length - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-      qStart = today;
-      qEnd = future;
-    }
+    const rangeParam = (!isSimulate && now >= tripStart) ? 'past_days=7&forecast_days=16' : 'forecast_days=16';
 
     // Group days by region to minimize HTTP requests
     const regionMap = new Map();
@@ -110,7 +109,7 @@
 
     await Promise.all(
       Array.from(regionMap.values()).map(async ({ coords, days }) => {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FTokyo&start_date=${qStart}&end_date=${qEnd}`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Asia%2FTokyo&${rangeParam}`;
 
         let controller = null;
         let timeoutId = null;

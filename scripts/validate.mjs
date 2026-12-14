@@ -123,6 +123,7 @@ for (const m of mapTags) {
 const scripts = refs.filter((r) => r.endsWith('.js'));
 const idx = (s) => scripts.indexOf(s);
 for (const f of walk('js/features', '.js')) ok(idx(f) !== -1 && idx(f) < idx('js/render.js'), `${f} must load before js/render.js`);
+ok(idx('js/currency.js') < idx('js/ui.js'), 'currency.js must load before ui.js');
 ok(idx('js/render.js') < idx('js/script.js'), 'render.js must load before script.js');
 
 /* 7. data integrity */
@@ -143,9 +144,10 @@ ok(!!ctx.SITE_DATA, 'SITE_DATA not defined');
 const FL = ctx.FLIGHTS_DATA;
 ok(FL && Array.isArray(FL.routes) && FL.routes.length > 0, 'FLIGHTS_DATA.routes missing');
 const expandedOutboundRoutes = new Set(['edi-to-tokyo-b', 'lhr-to-tokyo-b']);
+const expandedRoutes = new Set(['edi-to-tokyo-b', 'lhr-to-tokyo-b', 'tokyo-to-lhr-na']);
 if (FL && FL.routes) {
   for (const r of FL.routes) {
-    const withinCap = expandedOutboundRoutes.has(r.id) || r.options.length <= 5;
+    const withinCap = expandedRoutes.has(r.id) || r.options.length <= 5;
     ok(Array.isArray(r.options) && r.options.length > 0 && withinCap, `route ${r.id || '?'} option count invalid (${r.options && r.options.length})`);
   }
 }
@@ -185,6 +187,10 @@ if (FL && FL.routes) {
     'British Airways', 'Finnair', 'Lufthansa', 'SWISS',
     'Austrian', 'Austrian Airlines', 'LOT Polish Airlines', 'Etihad Airways',
   ]);
+  const allowedNaTransitAirlines = new Set([
+    'British Airways', 'Air Canada', 'Alaska Airlines', 'American Airlines', 'United Airlines',
+  ]);
+  const canadianHubs = new Set(['YVR', 'YYZ', 'YUL']);
   for (const r of FL.routes) {
     let prevOpt = null;
     for (const opt of r.options || []) {
@@ -222,6 +228,21 @@ if (FL && FL.routes) {
               for (const leg of legs) ok(allowedMultiAirlines.has(leg.airline), `option ${opt.id} uses disallowed multi-leg airline "${leg.airline}"`);
             }
           }
+        } else if (r.id === 'tokyo-to-lhr-na') {
+          ok(legs.length === 2, `option ${opt.id} must have exactly 2 legs (got ${legs.length})`);
+          ok(['HND', 'NRT'].includes(f.from), `option ${opt.id} must depart HND or NRT (got ${f.from})`);
+          ok(f.dep.startsWith('2026-12-31'), `option ${opt.id} must depart 2026-12-31 (got ${f.dep})`);
+          ok(l.to === 'LHR', `option ${opt.id} must arrive LHR (got ${l.to})`);
+          ok(l.arr.slice(0, 10) <= '2027-01-01', `option ${opt.id} must arrive on or before 2027-01-01 (got ${l.arr})`);
+          ok(AIRPORT_TZ_OFFSETS[f.to] < 0, `option ${opt.id} transit hub ${f.to} must be in North America (negative UTC offset)`);
+          for (const leg of legs) {
+            ok(allowedNaTransitAirlines.has(leg.airline), `option ${opt.id} uses disallowed NA transit airline "${leg.airline}"`);
+          }
+          if (legs.length === 2) {
+            const layoverMin = (parseUtcMs(l.dep, l.from) - parseUtcMs(f.arr, f.to)) / 60000;
+            const minLayover = canadianHubs.has(f.to) ? 120 : 150;
+            ok(layoverMin >= minLayover, `option ${opt.id} layover at ${f.to} too short: ${layoverMin}m (min ${minLayover}m)`);
+          }
         }
         if (prevOpt) {
           const inOrder = prevOpt.durMs < durMs
@@ -248,7 +269,9 @@ if (FL && FL.routes) {
     const csv = csvFiles.find((f) => f.startsWith(prefix));
     ok(!!csv, `no CSV in data-src/flights for route ${r.id} (expected ${prefix}<yyyymmdd>.csv)`);
     if (!csv) continue;
-    const rows = read(`data-src/flights/${csv}`).trim().split(/\r?\n/).slice(1).map((l) => l.split(','));
+    const rows = read(`data-src/flights/${csv}`).trim().split(/\r?\n/).slice(1).map((l) =>
+      l.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map((s) => s.replace(/^"|"$/g, '').replace(/""/g, '"'))
+    );
     const have = new Set(rows.map((c) => `${norm(c[1])}|${c[2]}|${c[3]}|${c[4]}|${c[5]}`));
     for (const o of r.options) for (const l of o.legs) {
       ok(have.has(`${norm(l.flight)}|${l.from}|${l.to}|${l.dep}|${l.arr}`), `${csv} lacks leg ${l.flight} ${l.from}-${l.to} ${l.dep} (option ${o.id})`);

@@ -27,6 +27,10 @@ function renderFlights() {
   // Airline logo mapping
   const airlineLogos = {
     'British Airways':                  'assets/airlines/ba.svg',
+    'Air Canada':                       'assets/airlines/ac.svg',
+    'Alaska Airlines':                  'assets/airlines/as.svg',
+    'American Airlines':                'assets/airlines/aa.svg',
+    'United Airlines':                  'assets/airlines/ua.svg',
     'Finnair':                          'assets/airlines/ay.svg',
     'Finnair (opr. Nordic Reg)':        'assets/airlines/ay.svg',
     'Lufthansa':                        'assets/airlines/lh.svg',
@@ -34,7 +38,6 @@ function renderFlights() {
     'Edelweiss Air (for SWISS)':        'assets/airlines/wk.svg',
     'Etihad Airways':                   'assets/airlines/ey.svg',
     'LOT Polish Airlines':              'assets/airlines/lo.svg',
-    'Qatar Airways':                    'assets/airlines/qr.svg',
     'Cathay Pacific':                   'assets/airlines/cx.svg',
     'Hong Kong Express':                'assets/airlines/uo.svg',
     'All Nippon Airways':               'assets/airlines/nh.svg',
@@ -83,8 +86,7 @@ function renderFlights() {
           <tr>
             <td><span class="flt-num">${leg.flight}</span></td>
             <td>
-              <span class="flt-airline lang-en">${logoBadge}<span class="flt-airline-name">${leg.airline}</span></span>
-              <span class="flt-airline lang-zh">${logoBadge}<span class="flt-airline-name">${leg.airline}</span></span>
+              <span class="flt-airline">${logoBadge}<span class="flt-airline-name">${leg.airline}</span></span>
             </td>
             <td>
               <div class="flt-route">

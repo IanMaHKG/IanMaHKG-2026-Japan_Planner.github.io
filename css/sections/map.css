@@ -110,7 +110,5 @@
   font-size: 0.65rem !important;
 }
 
-.maplibregl-ctrl-attrib-inner a { color: var(--ba-blue) !important; }
-
 /* Contrast fix (WCAG AA): MapLibre attribution links sit on a light control background in both themes */
-.maplibregl-ctrl-attrib a { color: #0B4F8A; }
+.maplibregl-ctrl-attrib a { color: #0B4F8A !important; }

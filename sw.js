@@ -30,6 +30,9 @@ const STATIC_ASSETS = [
   './assets/icons/icon-512.png',
   './assets/icons/icon-maskable-512.png',
   './assets/images/hero-fuji-winter.webp',
+  './assets/airlines/aa.svg',
+  './assets/airlines/ac.svg',
+  './assets/airlines/as.svg',
   './assets/airlines/ay.svg',
   './assets/airlines/ba.svg',
   './assets/airlines/cx.svg',
@@ -39,7 +42,7 @@ const STATIC_ASSETS = [
   './assets/airlines/lo.svg',
   './assets/airlines/lx.svg',
     './assets/airlines/nh.svg',
-  './assets/airlines/qr.svg',
+  './assets/airlines/ua.svg',
   './assets/airlines/uo.svg',
   './assets/airlines/wk.svg',
   './css/palette.css',
@@ -109,10 +112,17 @@ self.addEventListener('activate', (event) => {
 });
 
 /* Keep the runtime cache from growing without bound (oldest entries first) */
-async function trimRuntimeCache() {
-  const cache = await caches.open(RUNTIME_CACHE);
-  const keys = await cache.keys();
-  for (let i = 0; i < keys.length - RUNTIME_MAX_ENTRIES; i++) await cache.delete(keys[i]);
+let trimPromise = null;
+function trimRuntimeCache() {
+  if (!trimPromise) {
+    trimPromise = caches.open(RUNTIME_CACHE).then(async (cache) => {
+      const keys = await cache.keys();
+      for (let i = 0; i < keys.length - RUNTIME_MAX_ENTRIES; i++) {
+        await cache.delete(keys[i]);
+      }
+    }).finally(() => { trimPromise = null; });
+  }
+  return trimPromise;
 }
 
 /* Fetch strategies */
@@ -125,15 +135,21 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== location.origin) {
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     const timer = ctrl ? setTimeout(() => ctrl.abort(), 4000) : null;
+    const network = fetch(req, ctrl ? { signal: ctrl.signal } : undefined).then((res) => {
+      if (timer) clearTimeout(timer);
+      if (res && (res.status === 200 || res.type === 'opaque')) {
+        const copy = res.clone();
+        return caches.open(RUNTIME_CACHE)
+          .then((c) => c.put(req, copy))
+          .then(trimRuntimeCache)
+          .catch(() => {})
+          .then(() => res);
+      }
+      return res;
+    });
+    event.waitUntil(network.catch(() => {}));
     event.respondWith(
-      fetch(req, ctrl ? { signal: ctrl.signal } : undefined).then((res) => {
-        if (timer) clearTimeout(timer);
-        if (res && (res.status === 200 || res.type === 'opaque')) {
-          const copy = res.clone();
-          event.waitUntil(caches.open(RUNTIME_CACHE).then((c) => c.put(req, copy)).then(trimRuntimeCache));
-        }
-        return res;
-      }).catch(() => {
+      network.catch(() => {
         if (timer) clearTimeout(timer);
         return caches.match(req);
       })
@@ -143,28 +159,37 @@ self.addEventListener('fetch', (event) => {
 
   // HTML navigations: network-first so a new deployment is seen immediately
   if (req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html')) {
+    const network = fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        return caches.open(CACHE_NAME)
+          .then((c) => c.put(req, copy))
+          .catch(() => {})
+          .then(() => res);
+      }
+      return res;
+    });
+    event.waitUntil(network.catch(() => {}));
     event.respondWith(
-      fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          event.waitUntil(caches.open(CACHE_NAME).then((c) => c.put(req, copy)));
-        }
-        return res;
-      }).catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+      network.catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
     );
     return;
   }
 
   // Local static assets: stale-while-revalidate
+  const networkUpdate = caches.open(CACHE_NAME).then((cache) =>
+    fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const copy = res.clone();
+        return cache.put(req, copy).catch(() => {}).then(() => res);
+      }
+      return res;
+    })
+  );
+  event.waitUntil(networkUpdate.catch(() => {}));
   event.respondWith(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.match(req).then((cached) => {
-        const network = fetch(req).then((res) => {
-          if (res && res.status === 200) event.waitUntil(cache.put(req, res.clone()));
-          return res;
-        }).catch(() => cached || new Response('Offline', { status: 503, statusText: 'Offline' }));
-        return cached || network;
-      })
-    )
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.match(req))
+      .then((cached) => cached || networkUpdate.catch(() => new Response('Offline', { status: 503, statusText: 'Offline' })))
   );
 });

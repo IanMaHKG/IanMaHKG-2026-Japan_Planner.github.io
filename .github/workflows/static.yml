@@ -59,8 +59,10 @@ jobs:
           # that have no business being publicly served on the CDN.
           rsync -a \
             --exclude='.git/' \
+            --exclude='.gitignore' \
             --exclude='.github/' \
             --exclude='.agents/' \
+            --exclude='.pre-commit-config.yaml' \
             --exclude='data-src/' \
             --exclude='docs/' \
             --exclude='scripts/' \

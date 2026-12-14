@@ -4,14 +4,6 @@
  * scroll observers, particle backgrounds, filters, and booking widgets.
  */
 
-function safeGetStorage(key) {
-  try { return localStorage.getItem(key); } catch (e) { return null; }
-}
-
-function safeSetStorage(key, val) {
-  try { localStorage.setItem(key, val); } catch (e) { /* ignore storage restrictions */ }
-}
-
 /* ─── Language Selector ─── */
 function initLanguageSelector() {
   const currentLang = safeGetStorage('user-lang') === 'zh-hk' ? 'zh-hk' : 'en';
@@ -140,17 +132,6 @@ function setActiveNavLink(activeLink) {
   getNavPairs().forEach(({ link }) => link.classList.toggle('active', link === activeLink));
 }
 
-function updateActiveNav() {
-  const scrollPos = window.scrollY + 120;
-  for (const { sec, link } of getNavPairs()) {
-    const top = sec.offsetTop;
-    if (scrollPos >= top && scrollPos < top + sec.offsetHeight) {
-      setActiveNavLink(link);
-      break;
-    }
-  }
-}
-
 /* ─── Hero Particle Canvas ─── */
 function initParticles() {
   const container = document.getElementById('particles');
@@ -242,7 +223,6 @@ if (typeof window !== 'undefined') {
   window.initTheme = initTheme;
   window.setTheme = setTheme;
   window.initNav = initNav;
-  window.updateActiveNav = updateActiveNav;
   window.initParticles = initParticles;
   window.initScrollReveal = initScrollReveal;
   window.initSmoothScroll = initSmoothScroll;

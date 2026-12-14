@@ -64,16 +64,6 @@
     scroll-margin-top: calc(72px + env(safe-area-inset-top, 0px));
   }
 
-  /* Disable content-visibility placeholders so anchor jumps & nav spy stay exact */
-  #tips,
-  #car-rental,
-  #packing,
-  #budget,
-  #hotels,
-  #flights {
-    content-visibility: visible;
-    contain-intrinsic-size: auto;
-  }
 
   .container {
     padding-left: max(16px, env(safe-area-inset-left, 0px));

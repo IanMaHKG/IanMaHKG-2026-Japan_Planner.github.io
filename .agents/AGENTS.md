@@ -22,7 +22,8 @@ Before making **any** code change, data edit, or documentation update, the agent
 - [ ] **No orphan grid rows** — No card grid may end with a single item alone on the last row (2+1, 4+1, 5+1 layouts are forbidden). Use the explicit grid rules in the *Column / Grid Layout Rule* section below.
 - [ ] **Data-driven pattern** — Displayed text lives in `data/site-data.js` or `data/itinerary-data.js`, never hard-coded into `index.html` or `js/render.js` unless it is a structural shell label.
 - [ ] **Documentation updated** — If architecture, file structure, features, or design tokens changed, `README.md` and this `AGENTS.md` have been updated to match **before** the response is finalised.
-- [ ] **Flight Selection & Long-Haul Airline Preference** — If editing or adding flight routes: (1) All legs must be live-fetched with `python scripts/fetch-flights.py <FROM> <TO> <yyyy-mm-dd>` (Google Flights, no browser); if it fails, fall back to Google Flights, or Kayak (`kayak.co.uk`), in the browser by opening each result's details panel; (2) Only flights **operated by the selling airline itself** — exclude codeshares/wet-leases (e.g. JAL-operated flights sold as BA, Finnair-operated flights sold as BA); record the **operating carrier's flight number**; (3) Long-haul (intercontinental) legs MUST strictly adhere to the priority hierarchy: 1st: BA / Iberia (oneworld), 2nd: Finnair (oneworld), 3rd: Lufthansa / SWISS / Austrian (Star Alliance), 4th: Etihad Airways, 5th: LOT Polish Airlines (Star Alliance); (4) Options ordered by total journey time (shortest first); (5) CSV created first in `data-src/flights/` before updating `flights-data.js`; (6) Both depart and arrive dates recorded; (7) Max 5 best options on return/HKG–EDI routes; expanded outbound Tokyo routes (`edi-to-tokyo-b` ≤ 2 legs unless transiting `LHR` for ≤ 3 legs, `lhr-to-tokyo-b` ≤ 2 legs) permit mixed-airline connections across those 7 carriers.
+- [ ] **Flight Selection & Long-Haul Airline Preference** — If editing or adding flight routes: (1) All legs must be live-fetched with `python scripts/fetch-flights.py <FROM> <TO> <yyyy-mm-dd>` (Google Flights, no browser); if it fails, fall back to Google Flights, or Kayak (`kayak.co.uk`), in the browser by opening each result's details panel; (2) Only flights **operated by the selling airline itself** — exclude codeshares/wet-leases (e.g. JAL-operated flights sold as BA, Finnair-operated flights sold as BA); record the **operating carrier's flight number**; (3) Long-haul (intercontinental) legs MUST strictly adhere to the priority hierarchy: 1st: BA / Iberia (oneworld), 2nd: Finnair (oneworld), 3rd: Lufthansa / SWISS / Austrian (Star Alliance), 4th: Etihad Airways, 5th: LOT Polish Airlines (Star Alliance); (4) Options ordered by total journey time (shortest first); (5) CSV created first in `data-src/flights/` before updating `flights-data.js`; (6) Both depart and arrive dates recorded; (7) Max 5 best options on return/HKG–EDI routes; expanded outbound Tokyo routes (`edi-to-tokyo-b` ≤ 2 legs unless transiting `LHR` for ≤ 3 legs, `lhr-to-tokyo-b` ≤ 2 legs) permit mixed-airline connections across those 7 carriers, and the dedicated North America return tab (`tokyo-to-lhr-na`) permits expanded 2-leg same-airport connections across BA, AA, AS, AC, and UA (priority: 1st BA, 2nd oneworld AA/AS, 3rd AC/UA).
+- [ ] **Official airline logos only** — Every SVG in `assets/airlines/` must be the airline's current, official vector logo (sourced from official brand assets or Wikimedia Commons / Wikipedia and verified against the carrier's current identity). Never commit hand-drawn approximations, generic text-in-a-box placeholders, or outdated pre-rebrand marks.
 - [ ] **Privacy / PII** — No personal names, specific family member labels, or home city details exposed in any user-visible text.
 
 > **Tip for the agent:** If any box cannot be ticked, fix the issue before proceeding. Do not respond with a partially compliant change.
@@ -131,7 +132,7 @@ Taiwan-specific vocabulary.
 │   └── responsive.css      # Responsive media queries (must stay last)
 │
 ├── data/                   # Data Modules (Universal format)
-│   ├── flights/flights-data.js   # FLIGHTS_DATA — 5 routes, `tz` table (expanded EDI/LHR→TYO, ≤5 on others)
+│   ├── flights/flights-data.js   # FLIGHTS_DATA — 6 routes, `tz` table (expanded EDI/LHR→TYO & TYO→LHR via NA, ≤5 on others)
 │   ├── site-data.js        # Overview, tips, packing, budget, hotels, car rental
 │   └── itinerary-data.js   # 7-day schedule (25–31 Dec), blocks, option toggles, location coordinates
 │
@@ -139,6 +140,7 @@ Taiwan-specific vocabulary.
 │   ├── edi_to_tokyo_b_20261224.csv
 │   ├── lhr_to_tokyo_b_20261224.csv
 │   ├── tokyo_to_lhr_20261231.csv
+│   ├── tokyo_to_lhr_na_20261231.csv
 │   ├── tokyo_to_hkg_20261231.csv
 │   └── hkg_to_edi_20270121.csv
 │
@@ -288,7 +290,7 @@ When asked to add a new route, an agent **MUST** follow these steps in order:
    - Follow the CSV column schema exactly.
    - Include all candidate legs, even ones that may not make the final curated list.
 
-3. **Select the curated options** using the ranking criteria below (up to 5 on capped/return routes; `edi-to-tokyo-b` and `lhr-to-tokyo-b` retain existing options alongside expanded allowed-carrier connections).
+3. **Select the curated options** using the ranking criteria below (up to 5 on capped return/HKG–EDI routes; `edi-to-tokyo-b`, `lhr-to-tokyo-b`, and `tokyo-to-lhr-na` are expanded tabs).
    - If fewer than 5 verified options exist on a capped route, include all available.
 
 4. **Append the new route object** to `window.FLIGHTS_DATA.routes` in `data/flights/flights-data.js`.
@@ -322,6 +324,13 @@ For the expanded outbound Tokyo routes (`2026-12-24` departure, `2026-12-25` lat
 - **`lhr-to-tokyo-b`**: at most **2 legs** for all options.
 - Note: On `2026-12-24`, SWISS (`LX160` operates 23 & 25 Dec) and Austrian have no direct Tokyo service, so no `ZRH` or `VIE` options appear on the Christmas Eve outbound routes.
 
+For the dedicated North America return transit tab (`tokyo-to-lhr-na`, departing `HND` or `NRT` on `2026-12-31`, arriving `LHR` on or before `2027-01-01`):
+- **Exactly 2 legs (1 stop)** with **same-airport transit** at a North American hub (`FLIGHTS_DATA.tz[hub] < 0`).
+- **Mixed-airline connections** are allowed strictly across **British Airways (`BA`)**, **American Airlines (`AA`)**, **Alaska Airlines (`AS`)**, **Air Canada (`AC`)**, and **United Airlines (`UA`)** (operating carrier only; no codeshares or wet-leases).
+- **Curation priority order:** 1st British Airways (`BA`), 2nd oneworld members (`AA`, `AS`), 3rd rest (`AC`, `UA`).
+- **Layover buffer:** Prefer **≥ 3h 30m** everywhere; fall back to **≥ 2h 30m** at US hubs or **≥ 2h** at Canadian hubs (`YVR`, `YYZ`, `YUL`) only when no ≥ 3h 30m connection exists for that hub or carrier.
+- **Display order:** Sorted strictly by total UTC journey time (shortest first), with Narita departures tagged `(Narita)` / `（成田）`.
+
 ### Option Ranking
 
 Within each route, order options **by total journey time, shortest first** (calculated as last leg arrival minus first leg departure, in local wall-clock times converted to UTC).
@@ -340,6 +349,13 @@ Within each route, order options **by total journey time, shortest first** (calc
 - `renderFlights()` in `js/features/flights.js` is the single source of rendering logic. Do not duplicate flight rendering in `index.html` or other JS files.
 - The tab-switcher (`flightsSelectTab()`) is globally scoped and handles all routes dynamically — no per-route JS is needed.
 - Layover rows are automatically inserted between consecutive legs using the existing template literal in `renderFlights()`. No extra markup is needed in the data.
+
+### Airline Logo Policy (CRITICAL)
+
+- **Official current vectors only:** Every SVG in `assets/airlines/` must be the airline's **current, official** vector logo (sourced from official brand assets or Wikimedia Commons / Wikipedia and verified against the carrier's current identity).
+- **No approximations or placeholders:** Never commit hand-drawn SVG approximations, generic text-in-a-box placeholders (such as `"QR"` or `"AS"` squares), or outdated pre-rebrand marks (for example, HK Express's pre-2023 `HK` monogram).
+- **Legible badge framing:** When an official logo combines an icon and wide wordmark, crop the SVG cleanly to the primary emblem (with ~12% `viewBox` padding) where appropriate so it stays crisp at `20×20px` inside `.flt-airline-logo`.
+- **Clean up unused logos:** Remove unused airline SVGs from `assets/airlines/`, `js/features/flights.js` (`airlineLogos`), and `sw.js` (`STATIC_ASSETS`) rather than leaving unused placeholders behind.
 
 ---
 

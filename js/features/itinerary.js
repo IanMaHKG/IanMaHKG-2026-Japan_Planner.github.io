@@ -192,6 +192,7 @@ function toggleDay(header) {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const triggerMapInit = () => {
+        if (!card.classList.contains('open')) return;
         if (mapEl.dataset.mapInited) {
           if (mapEl._dayMap) mapEl._dayMap.invalidateSize();
           if (mapEl._dayFitAll) mapEl._dayFitAll();

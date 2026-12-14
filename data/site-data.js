@@ -38,7 +38,7 @@
  *
  *   budget
  *     .items[]          5 budget line items. Each: { category:{en,zh}, jpy, min, max,
- *                       initial (display string), notes:{en,zh} }
+ *                       notes:{en,zh} }
  *                       `min` and `max` are plain JPY numbers used by currency.js for conversion.
  *     .total            Same shape as an item; rendered as a <tr class="budget-total"> row.
  *                       scripts/validate.mjs checks that total equals the sum of items.
@@ -497,7 +497,6 @@ const SITE_DATA = {
         jpy: "¥183,330",
         min: 183330,
         max: 183330,
-        initial: "$9,350",
         notes: {
           en: "Confirmed: Villa Fontaine Nihombashi ¥58,604 + WPU HOTEL Hakone ¥38,724 + Villa Fontaine Hamamatsucho ¥86,002",
           zh: "已確認：日本橋 Villa Fontaine ¥58,604 + WPU HOTEL Hakone ¥38,724 + 濱松町 Villa Fontaine ¥86,002"
@@ -511,7 +510,6 @@ const SITE_DATA = {
         jpy: "¥55,400–60,400",
         min: 55400,
         max: 60400,
-        initial: "$2,850–3,100",
         notes: {
           en: "¥48,400 prepaid online + roughly ¥7,000–12,000 for petrol and expressway tolls",
           zh: "¥48,400 已網上付款 + 油費及高速公路費約 ¥7,000–12,000"
@@ -525,7 +523,6 @@ const SITE_DATA = {
         jpy: "¥10,000–16,000",
         min: 10000,
         max: 16000,
-        initial: "$500–820",
         notes: {
           en: "Tokyo metro, Suica top-ups and the airport transfer (Haneda monorail or Narita Express)",
           zh: "東京地鐵、Suica 增值及機場交通（羽田單軌電車或成田特快）"
@@ -539,7 +536,6 @@ const SITE_DATA = {
         jpy: "¥75,000–115,000",
         min: 75000,
         max: 115000,
-        initial: "$3,850–5,900",
         notes: {
           en: "2 adults, 7 days. Mix of seafood, set meals and local favourites (check which hotel meals are included)",
           zh: "2 位成人 7 天餐飲，包含海鮮、定食及地道美食（請核對酒店是否已含餐）"
@@ -553,7 +549,6 @@ const SITE_DATA = {
         jpy: "¥12,000–18,000",
         min: 12000,
         max: 18000,
-        initial: "$620–930",
         notes: {
           en: "Skytree, Shibuya Sky, teamLab Borderless and Tokyo Tower",
           zh: "晴空塔、澀谷 SKY、teamLab Borderless 及東京鐵塔"
@@ -568,7 +563,6 @@ const SITE_DATA = {
       jpy: "<strong>¥335,730–392,730</strong>",
       min: 335730,
       max: 392730,
-      initial: "<strong>$17,100–20,000</strong>",
       notes: {
         en: "For 2 adults, 7 days (1 Twin Room throughout). Hotels and the car rental are already booked",
         zh: "2 位成人 7 天的行程預算（全程 1 間雙床房）。酒店及租車已預訂"

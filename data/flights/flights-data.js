@@ -1,8 +1,9 @@
 /**
  * @file flights-data.js
  * @description FLIGHTS DATA MODULE — Japan Winter Journey 2026.
- * Contains curated flight options for each of the 5 routes (Tokyo round trip for 25–31 Dec 2026,
- * plus Hong Kong → Edinburgh on 21 Jan 2027), verified live on Google Flights.
+ * Contains curated flight options for each of the 6 routes (Tokyo round trip for 25–31 Dec 2026,
+ * including a dedicated North America transit tab for Tokyo → London, plus Hong Kong → Edinburgh
+ * on 21 Jan 2027), verified live on Google Flights.
  * Each route contains an array of options; each option contains
  * an ordered array of legs (one row per flight sector).
  */
@@ -12,7 +13,10 @@ window.FLIGHTS_DATA = {
   /* Winter (Dec/Jan) UTC offsets, in hours, for every airport used below.
      Single source for duration maths in js/features/flights.js and scripts/validate.mjs.
      Add a new airport here BEFORE using it in a leg. */
-  tz: { EDI: 0, LHR: 0, HEL: 2, FRA: 1, MUC: 1, ZRH: 1, WAW: 1, AUH: 4, HKG: 8, HND: 9, NRT: 9, DOH: 3 },
+  tz: {
+    EDI: 0, LHR: 0, HEL: 2, FRA: 1, MUC: 1, ZRH: 1, WAW: 1, AUH: 4, HKG: 8, HND: 9, NRT: 9, DOH: 3,
+    YVR: -8, SEA: -8, SFO: -8, LAX: -8, DEN: -7, ORD: -6, DFW: -6, YYZ: -5, YUL: -5, JFK: -5, EWR: -5
+  },
 
   routes: [
 
@@ -312,6 +316,141 @@ window.FLIGHTS_DATA = {
           legs: [
             { airline: 'Finnair', flight: 'AY62',   from: 'HND', to: 'HEL', dep: '2026-12-31 21:55', arr: '2027-01-01 04:00' },
             { airline: 'Finnair', flight: 'AY1331', from: 'HEL', to: 'LHR', dep: '2027-01-01 07:50', arr: '2027-01-01 09:10' },
+          ]
+        },
+      ]
+    },
+
+    /* ─────────────────────────────────────────────────────
+       ROUTE 8B: Tokyo (HND / NRT) → London Heathrow (LHR) via North America
+       Departing Thursday, 31 December 2026 (arriving 1 January 2027)
+       Source: tokyo_to_lhr_na_20261231.csv
+    ───────────────────────────────────────────────────── */
+    {
+      id: 'tokyo-to-lhr-na',
+      label: { en: 'Tokyo → London (via N. America)', zh: '東京 → 倫敦（經北美轉機）' },
+      date:  { en: 'Thu 31 Dec 2026 (depart) → Fri 1 Jan 2027', zh: '2026年12月31日（出發）→ 2027年1月1日' },
+      depart: '2026-12-31',
+      arrive: '2027-01-01',
+      options: [
+        {
+          id: 'tyo-lhr-na-1',
+          label: { en: 'Alaska Airlines & British Airways via Seattle (Narita)', zh: '阿拉斯加航空及英國航空轉西雅圖（成田）' },
+          airline: 'Alaska Airlines / British Airways',
+          hub: 'SEA',
+          legs: [
+            { airline: 'Alaska Airlines', flight: 'AS124', from: 'NRT', to: 'SEA', dep: '2026-12-31 17:25', arr: '2026-12-31 09:15' },
+            { airline: 'British Airways', flight: 'BA52',  from: 'SEA', to: 'LHR', dep: '2026-12-31 13:40', arr: '2027-01-01 07:10' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-2',
+          label: { en: 'United Airlines & American Airlines via Chicago', zh: '聯合航空及美國航空轉芝加哥' },
+          airline: 'United Airlines / American Airlines',
+          hub: 'ORD',
+          legs: [
+            { airline: 'United Airlines',   flight: 'UA882', from: 'HND', to: 'ORD', dep: '2026-12-31 18:20', arr: '2026-12-31 15:10' },
+            { airline: 'American Airlines', flight: 'AA86',  from: 'ORD', to: 'LHR', dep: '2026-12-31 18:40', arr: '2027-01-01 08:35' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-3',
+          label: { en: 'Air Canada & British Airways via Montreal (Narita)', zh: '加拿大航空及英國航空轉滿地可（成田）' },
+          airline: 'Air Canada / British Airways',
+          hub: 'YUL',
+          legs: [
+            { airline: 'Air Canada',      flight: 'AC6',  from: 'NRT', to: 'YUL', dep: '2026-12-31 18:45', arr: '2026-12-31 17:00' },
+            { airline: 'British Airways', flight: 'BA94', from: 'YUL', to: 'LHR', dep: '2026-12-31 21:15', arr: '2027-01-01 09:05' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-4',
+          label: { en: 'American Airlines & British Airways via New York JFK', zh: '美國航空及英國航空轉紐約甘迺迪' },
+          airline: 'American Airlines / British Airways',
+          hub: 'JFK',
+          legs: [
+            { airline: 'American Airlines', flight: 'AA168', from: 'HND', to: 'JFK', dep: '2026-12-31 17:10', arr: '2026-12-31 16:10' },
+            { airline: 'British Airways',   flight: 'BA116', from: 'JFK', to: 'LHR', dep: '2026-12-31 20:05', arr: '2027-01-01 08:10' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-5',
+          label: { en: 'United Airlines via Newark (Narita)', zh: '聯合航空轉紐瓦克（成田）' },
+          airline: 'United Airlines',
+          hub: 'EWR',
+          legs: [
+            { airline: 'United Airlines', flight: 'UA78', from: 'NRT', to: 'EWR', dep: '2026-12-31 17:15', arr: '2026-12-31 15:55' },
+            { airline: 'United Airlines', flight: 'UA14', from: 'EWR', to: 'LHR', dep: '2026-12-31 20:00', arr: '2027-01-01 08:25' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-6',
+          label: { en: 'United Airlines & British Airways via Denver (Narita)', zh: '聯合航空及英國航空轉丹佛（成田）' },
+          airline: 'United Airlines / British Airways',
+          hub: 'DEN',
+          legs: [
+            { airline: 'United Airlines', flight: 'UA142', from: 'NRT', to: 'DEN', dep: '2026-12-31 17:40', arr: '2026-12-31 12:15' },
+            { airline: 'British Airways', flight: 'BA218', from: 'DEN', to: 'LHR', dep: '2026-12-31 17:05', arr: '2027-01-01 09:15' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-7',
+          label: { en: 'Air Canada & British Airways via Toronto', zh: '加拿大航空及英國航空轉多倫多' },
+          airline: 'Air Canada / British Airways',
+          hub: 'YYZ',
+          legs: [
+            { airline: 'Air Canada',      flight: 'AC2',  from: 'HND', to: 'YYZ', dep: '2026-12-31 18:50', arr: '2026-12-31 16:55' },
+            { airline: 'British Airways', flight: 'BA98', from: 'YYZ', to: 'LHR', dep: '2026-12-31 22:20', arr: '2027-01-01 10:25' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-8',
+          label: { en: 'American Airlines via Dallas/Fort Worth', zh: '美國航空轉達拉斯' },
+          airline: 'American Airlines',
+          hub: 'DFW',
+          legs: [
+            { airline: 'American Airlines', flight: 'AA176', from: 'HND', to: 'DFW', dep: '2026-12-31 20:25', arr: '2026-12-31 17:25' },
+            { airline: 'American Airlines', flight: 'AA78',  from: 'DFW', to: 'LHR', dep: '2026-12-31 21:10', arr: '2027-01-01 12:10' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-9',
+          label: { en: 'American Airlines & British Airways via Dallas/Fort Worth', zh: '美國航空及英國航空轉達拉斯' },
+          airline: 'American Airlines / British Airways',
+          hub: 'DFW',
+          legs: [
+            { airline: 'American Airlines', flight: 'AA176', from: 'HND', to: 'DFW', dep: '2026-12-31 20:25', arr: '2026-12-31 17:25' },
+            { airline: 'British Airways',   flight: 'BA192', from: 'DFW', to: 'LHR', dep: '2026-12-31 21:15', arr: '2027-01-01 12:15' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-10',
+          label: { en: 'American Airlines & British Airways via Los Angeles', zh: '美國航空及英國航空轉洛杉磯' },
+          airline: 'American Airlines / British Airways',
+          hub: 'LAX',
+          legs: [
+            { airline: 'American Airlines', flight: 'AA26',  from: 'HND', to: 'LAX', dep: '2026-12-31 18:00', arr: '2026-12-31 11:15' },
+            { airline: 'British Airways',   flight: 'BA282', from: 'LAX', to: 'LHR', dep: '2026-12-31 15:30', arr: '2027-01-01 10:00' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-11',
+          label: { en: 'United Airlines & British Airways via San Francisco', zh: '聯合航空及英國航空轉三藩市' },
+          airline: 'United Airlines / British Airways',
+          hub: 'SFO',
+          legs: [
+            { airline: 'United Airlines', flight: 'UA876', from: 'HND', to: 'SFO', dep: '2026-12-31 18:25', arr: '2026-12-31 11:15' },
+            { airline: 'British Airways', flight: 'BA284', from: 'SFO', to: 'LHR', dep: '2026-12-31 17:25', arr: '2027-01-01 11:50' },
+          ]
+        },
+        {
+          id: 'tyo-lhr-na-12',
+          label: { en: 'Air Canada via Vancouver (Narita)', zh: '加拿大航空轉溫哥華（成田）' },
+          airline: 'Air Canada',
+          hub: 'YVR',
+          legs: [
+            { airline: 'Air Canada', flight: 'AC4',   from: 'NRT', to: 'YVR', dep: '2026-12-31 18:15', arr: '2026-12-31 11:00' },
+            { airline: 'Air Canada', flight: 'AC860', from: 'YVR', to: 'LHR', dep: '2026-12-31 19:20', arr: '2027-01-01 11:50' },
           ]
         },
       ]

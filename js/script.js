@@ -8,7 +8,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'http:' || location.p
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js')
       .then(reg => {
-        reg.update();
+        reg.update().catch(() => {});
         console.log('ServiceWorker registered with scope:', reg.scope);
       })
       .catch(err => {

@@ -33,6 +33,7 @@
 
 .nav-bar.scrolled {
   background: var(--bg-nav);
+  -webkit-backdrop-filter: none;
   backdrop-filter: none;
   padding: 0;
 }

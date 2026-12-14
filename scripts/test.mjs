@@ -138,6 +138,51 @@ test('flights.js: UTC duration across time zones, unknown airports, and aria-sel
   assert.equal(panels[1].classList.contains('active'), true);
 });
 
+test('flights.js: eastbound Date Line UTC duration and layover row via North America', () => {
+  const flightsEl = { innerHTML: '' };
+  const ctx = {
+    console,
+    document: {
+      body: { classList: makeClassList() },
+      getElementById: (id) => (id === 'flights-section-content' ? flightsEl : null),
+      querySelectorAll: () => [],
+    },
+    FLIGHTS_DATA: {
+      tz: { NRT: 9, SEA: -8, LHR: 0 },
+      routes: [
+        {
+          id: 'tokyo-to-lhr-na',
+          label: { en: 'Tokyo → London (via N. America)', zh: '東京 → 倫敦（經北美轉機）' },
+          date: { en: 'Thu 31 Dec 2026 (depart) → Fri 1 Jan 2027', zh: '2026年12月31日（出發）→ 2027年1月1日' },
+          options: [
+            {
+              id: 'tyo-lhr-na-1',
+              label: { en: 'Alaska Airlines & British Airways via Seattle (Narita)', zh: '阿拉斯加航空及英國航空轉西雅圖（成田）' },
+              airline: 'Alaska Airlines / British Airways',
+              hub: 'SEA',
+              legs: [
+                { airline: 'Alaska Airlines', flight: 'AS124', from: 'NRT', to: 'SEA', dep: '2026-12-31 17:25', arr: '2026-12-31 09:15' },
+                { airline: 'British Airways', flight: 'BA52',  from: 'SEA', to: 'LHR', dep: '2026-12-31 13:40', arr: '2027-01-01 07:10' },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('js/features/flights.js'), ctx);
+
+  ctx.renderFlights();
+  assert.match(flightsEl.innerHTML, /1 stop · 22h 45m/);
+  assert.match(flightsEl.innerHTML, /轉1程 · 22h 45m/);
+  assert.match(flightsEl.innerHTML, /Layover at SEA/);
+  assert.match(flightsEl.innerHTML, /轉機：SEA/);
+  assert.match(flightsEl.innerHTML, /assets\/airlines\/as\.svg/);
+  assert.match(flightsEl.innerHTML, /assets\/airlines\/ba\.svg/);
+});
+
 test('weather.js: patches live Open-Meteo badges for Dec and Jan dates and ignores offline failures', async () => {
   const RealDate = Date;
   const fixedNow = new RealDate('2026-12-20T00:00:00Z');
@@ -270,4 +315,167 @@ test('weather.js: partial 16-day pre-trip window, mid-trip past_days, and post-t
   currentNow = new RealDate('2027-01-05T00:00:00Z');
   await ctx.fetchLiveWeather();
   assert.equal(fetchedUrls.length, 0);
+});
+
+test('sw.js: synchronous event.waitUntil on stale-while-revalidate and coalesced runtime cache trim', async () => {
+  const listeners = {};
+  const staticStore = new Map([['https://example.com/js/ui.js', { status: 200, body: 'old-ui', clone() { return { ...this }; } }]]);
+  const runtimeStore = new Map();
+  for (let i = 0; i < 252; i++) runtimeStore.set(`https://tiles.openfreemap.org/tile-${i}`, { status: 200 });
+  let runtimeKeysCalls = 0;
+
+  const makeCache = (store, isRuntime) => ({
+    match: async (req) => store.get(req.url) ?? undefined,
+    put: async (req, res) => { store.set(req.url, res); },
+    keys: async () => {
+      if (isRuntime) runtimeKeysCalls++;
+      return [...store.keys()];
+    },
+    delete: async (k) => store.delete(k),
+  });
+  const staticCache = makeCache(staticStore, false);
+  const runtimeCache = makeCache(runtimeStore, true);
+
+  let resolveNetworkStatic;
+  const ctx = {
+    console,
+    URL,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    location: { origin: 'https://example.com' },
+    Response: class FakeResponse { constructor(body, init) { this.body = body; this.status = init.status; } },
+    Request: class FakeRequest { constructor(u) { this.url = u; } },
+    caches: {
+      open: async (name) => (name === 'japan-planner-runtime' ? runtimeCache : staticCache),
+      match: async (req) => runtimeStore.get(req.url) ?? staticStore.get(req.url),
+    },
+    fetch: (req) => {
+      if (req.url === 'https://example.com/js/ui.js') {
+        return new Promise((r) => { resolveNetworkStatic = r; });
+      }
+      return Promise.resolve({ status: 200, type: 'basic', body: 'tile', clone() { return { ...this }; } });
+    },
+    self: {
+      addEventListener: (type, fn) => { listeners[type] = fn; },
+      skipWaiting: () => Promise.resolve(),
+      clients: { claim: () => Promise.resolve() },
+    },
+  };
+  vm.createContext(ctx);
+  vm.runInContext(read('sw.js'), ctx);
+
+  function dispatchFetch(url) {
+    let active = true;
+    let responsePromise = null;
+    const waitPromises = [];
+    const event = {
+      request: { method: 'GET', url, mode: 'cors', headers: { get: () => '' } },
+      respondWith(p) { responsePromise = p; },
+      waitUntil(p) {
+        if (!active) throw new Error('InvalidStateError: waitUntil called after event dispatch');
+        waitPromises.push(p);
+      },
+    };
+    listeners.fetch(event);
+    active = false;
+    return { responsePromise, waitPromises };
+  }
+
+  // 1. Stale-while-revalidate: returns cached immediately, updates cache via synchronous waitUntil
+  const swr = dispatchFetch('https://example.com/js/ui.js');
+  assert.equal(swr.waitPromises.length, 1);
+  const immediateRes = await swr.responsePromise;
+  assert.equal(immediateRes.body, 'old-ui');
+  resolveNetworkStatic({ status: 200, body: 'fresh-ui', clone() { return { ...this }; } });
+  await Promise.all(swr.waitPromises);
+  assert.equal(staticStore.get('https://example.com/js/ui.js').body, 'fresh-ui');
+
+  // 2. Concurrent external tile burst coalesces trimRuntimeCache() into a single keys() scan
+  const burst = [
+    dispatchFetch('https://tiles.openfreemap.org/new-1'),
+    dispatchFetch('https://tiles.openfreemap.org/new-2'),
+    dispatchFetch('https://tiles.openfreemap.org/new-3'),
+  ];
+  await Promise.all(burst.flatMap((b) => [b.responsePromise, ...b.waitPromises]));
+  assert.equal(runtimeKeysCalls, 1);
+  assert.ok(runtimeStore.size <= 250);
+});
+
+test('itinerary.js: rapid toggleDay open/close skips initDayMap on closed card and selectActivityOption updates ARIA', () => {
+  const timers = [];
+  let initDayMapCalls = 0;
+  let destroyDayMapCalls = 0;
+
+  const cardClassList = makeClassList();
+  const headerAttrs = { 'aria-expanded': 'false' };
+  const header = {
+    closest: (sel) => (sel === '.day-card' ? card : null),
+    setAttribute: (k, v) => { headerAttrs[k] = v; },
+  };
+  const card = {
+    id: 'day-1',
+    classList: cardClassList,
+    offsetTop: 100,
+    clientTop: 0,
+    offsetParent: null,
+    querySelector: (sel) => (sel === '.day-header' ? header : null),
+  };
+  const mapEl = {
+    dataset: {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  };
+
+  const ctx = {
+    console,
+    Node: { DOCUMENT_POSITION_FOLLOWING: 4 },
+    setTimeout: (fn) => { timers.push(fn); return timers.length; },
+    requestAnimationFrame: () => {},
+    matchMedia: () => ({ matches: false }),
+    scrollTo: () => {},
+    initDayMap: () => { initDayMapCalls++; },
+    destroyDayMap: () => { destroyDayMapCalls++; },
+    document: {
+      querySelectorAll: (sel) => (sel === '.day-card.open' && cardClassList.contains('open') ? [card] : []),
+      getElementById: (id) => (id === 'day-map-day-1' ? mapEl : null),
+    },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('js/features/itinerary.js'), ctx);
+
+  // Open then immediately close before the 450ms safety timer fires
+  ctx.toggleDay(header);
+  assert.equal(cardClassList.contains('open'), true);
+  assert.equal(headerAttrs['aria-expanded'], 'true');
+  assert.equal(timers.length, 1);
+
+  ctx.toggleDay(header);
+  assert.equal(cardClassList.contains('open'), false);
+  assert.equal(headerAttrs['aria-expanded'], 'false');
+  assert.equal(destroyDayMapCalls, 1);
+
+  // Firing the stale 450ms timer must NOT spawn a WebGL map on the closed card
+  timers[0]();
+  assert.equal(initDayMapCalls, 0);
+
+  // selectActivityOption updates .active and aria-selected
+  const btns = [
+    { attrs: { 'aria-selected': 'true' }, classList: makeClassList(), setAttribute(k, v) { this.attrs[k] = v; }, closest: () => wrap },
+    { attrs: { 'aria-selected': 'false' }, classList: makeClassList(), setAttribute(k, v) { this.attrs[k] = v; }, closest: () => wrap },
+  ];
+  btns[0].classList.add('active');
+  const panels = [{ classList: makeClassList() }, { classList: makeClassList() }];
+  panels[0].classList.add('active');
+  const wrap = {
+    querySelectorAll: (sel) => (sel === '.activity-option-btn' ? btns : panels),
+  };
+
+  ctx.selectActivityOption(btns[1], 1);
+  assert.equal(btns[0].attrs['aria-selected'], 'false');
+  assert.equal(btns[1].attrs['aria-selected'], 'true');
+  assert.equal(btns[1].classList.contains('active'), true);
+  assert.equal(panels[0].classList.contains('active'), false);
+  assert.equal(panels[1].classList.contains('active'), true);
 });

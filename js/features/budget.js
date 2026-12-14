@@ -14,9 +14,7 @@ function renderBudget() {
         <span class="lang-zh">${item.category.zh}</span>
       </td>
       <td>${item.jpy}</td>
-      <td class="converted-val" data-min="${item.min}" data-max="${item.max}">
-        ${item.initial}
-      </td>
+      <td class="converted-val" data-min="${item.min}" data-max="${item.max}"></td>
       <td>
         <span class="lang-en">${item.notes.en}</span>
         <span class="lang-zh">${item.notes.zh}</span>
@@ -31,9 +29,7 @@ function renderBudget() {
         <span class="lang-zh">${data.total.category.zh}</span>
       </td>
       <td>${data.total.jpy}</td>
-      <td class="converted-val budget-total-val" data-min="${data.total.min}" data-max="${data.total.max}">
-        ${data.total.initial}
-      </td>
+      <td class="converted-val budget-total-val" data-min="${data.total.min}" data-max="${data.total.max}"></td>
       <td>
         <span class="lang-en">${data.total.notes.en}</span>
         <span class="lang-zh">${data.total.notes.zh}</span>

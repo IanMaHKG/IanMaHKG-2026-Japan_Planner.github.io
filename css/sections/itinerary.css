@@ -359,10 +359,6 @@
   border: none !important;
 }
 
-.day-map .maplibregl-popup-tip {
-  border-top-color: #FFFFFF !important;
-}
-
 /* ─── Activity option toggle (pick one of several choices inside a block) ─── */
 .activity-options {
   margin-top: 14px;

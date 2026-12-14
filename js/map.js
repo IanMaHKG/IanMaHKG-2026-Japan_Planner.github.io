@@ -48,11 +48,21 @@ function getMapLocale() {
 
 /** Global registry — tracks every live MapLibre instance for theme switching. */
 let _routeMap = null;
+let _routeMarkers = [];   // [{ marker, popup, stop }] for langchange updates
 const _dayMaps = {};   // dayId → maplibregl.Map instance
 const _dayMarkers = {};   // dayId → [{ popup, point }] for langchange updates
 
-/** Resize open day mini-maps on orientation / viewport changes. */
+function stopPopupHtml(stop, lang) {
+  return `
+          <h3>${stop.name[lang]}</h3>
+          <p>${stop.desc[lang]}</p>
+          <span class="popup-days">${stop.days[lang]}</span>
+        `;
+}
+
+/** Resize live maps on orientation / viewport changes. */
 window.addEventListener('resize', () => {
+  if (_routeMap) _routeMap.resize();
   Object.values(_dayMaps).forEach(m => m.resize());
 });
 
@@ -66,6 +76,9 @@ window.addEventListener('themechange', (e) => {
 /** Single module-level langchange listener */
 window.addEventListener('langchange', (e) => {
   const l = e.detail.lang === 'zh-hk' ? 'zh' : 'en';
+  _routeMarkers.forEach(({ popup, stop }) => {
+    popup.setHTML(stopPopupHtml(stop, l));
+  });
   Object.entries(_dayMarkers).forEach(([, refs]) => {
     refs.forEach(({ popup, point }) => {
       popup.setHTML(`<strong>${point.label[l]}</strong>`);
@@ -126,7 +139,6 @@ function initRouteMap() {
   _routeMap = map;
 
   const getLang = () => document.body.classList.contains('lang-zh-hk') ? 'zh' : 'en';
-  let markerRefs = [];
 
   const addLine = (id, lineCoords, color, width, opacity, dashArray) => {
     if (map.getLayer(id)) map.removeLayer(id);
@@ -175,8 +187,8 @@ function initRouteMap() {
   };
 
   const updateMarkers = () => {
-    markerRefs.forEach(ref => ref.marker.remove());
-    markerRefs = [];
+    _routeMarkers.forEach(ref => ref.marker.remove());
+    _routeMarkers = [];
 
     const stops = getActiveStops();
     const lang = getLang();
@@ -187,11 +199,7 @@ function initRouteMap() {
       el.textContent = stop.label;
 
       const popup = new maplibregl.Popup({ maxWidth: '240px', offset: 20, focusAfterOpen: false })
-        .setHTML(`
-          <h3>${stop.name[lang]}</h3>
-          <p>${stop.desc[lang]}</p>
-          <span class="popup-days">${stop.days[lang]}</span>
-        `);
+        .setHTML(stopPopupHtml(stop, lang));
 
       popup.on('open', () => {
         requestAnimationFrame(() => {
@@ -236,7 +244,7 @@ function initRouteMap() {
         .setPopup(popup)
         .addTo(map);
 
-      markerRefs.push({ marker, popup, stop });
+      _routeMarkers.push({ marker, popup, stop });
 
       if (i === 0) {
         const compactMap = touch || mapEl.clientHeight < 340;
@@ -258,19 +266,7 @@ function initRouteMap() {
     addRouteLayers();
   });
 
-  window.addEventListener('langchange', (e) => {
-    const l = e.detail.lang === 'zh-hk' ? 'zh' : 'en';
-    markerRefs.forEach(({ popup, stop }) => {
-      popup.setHTML(`
-        <h3>${stop.name[l]}</h3>
-        <p>${stop.desc[l]}</p>
-        <span class="popup-days">${stop.days[l]}</span>
-      `);
-    });
-  });
-
   map.once('click', () => map.scrollZoom.enable());
-  window.addEventListener('resize', () => map.resize());
 }
 
 /* ═══════════════════════════════════════════════════

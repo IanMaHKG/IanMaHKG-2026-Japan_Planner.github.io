@@ -117,25 +117,33 @@
 flowchart LR
 
     %% ── Entry point ──────────────────────────────────────────────
-    BOOT["⚙️ js/script.js\nUniversal Bootstrap\n+ sw.js registration"]
+    BOOT["⚙️ js/script.js\nDOMContentLoaded Bootstrap\n+ sw.js registration"]
 
     %% ── Data layer ───────────────────────────────────────────────
     subgraph DATA["📦 Data Layer (data/)"]
         direction TB
         SD["data/site-data.js\nSITE_DATA\n\nOverview (6 stops) · Tips · Packing\nBudget · Confirmed Hotels (3)\nCar Booking"]
         ID["data/itinerary-data.js\nITINERARY_DATA (7 Days)\nblocks · tags · tips · option toggles"]
+        FD["data/flights/flights-data.js\nFLIGHTS_DATA\n\nAirport tz table · 6 routes\n(curated from data-src/flights/*.csv)"]
     end
 
-    %% ── js/render.js ─────────────────────────────────────────────
-    subgraph RENDER["🖨️ js/render.js"]
+    %% ── js/render.js + js/features/ ──────────────────────────────
+    subgraph RENDER["🖨️ js/render.js + js/features/"]
         direction TB
-        rOV["renderOverview()"]
-        rCAR["renderCarRental()"]
-        rTIP["renderTips()"]
-        rPACK["renderPacking()"]
-        rBUD["renderBudget()"]
-        rHOT["renderHotels()"]
-        rIT["renderItinerary()"]
+        rOV["features/overview.js\nrenderOverview()"]
+        rIT["features/itinerary.js\nrenderItinerary() · toggleDay()"]
+        rHOT["features/hotels.js\nrenderHotels()"]
+        rCAR["features/car.js\nrenderCarRental()"]
+        rFLT["features/flights.js\nrenderFlights() · flightsSelectTab()"]
+        rBUD["features/budget.js\nrenderBudget()"]
+        rTIP["features/tips-packing.js\nrenderTips()"]
+        rPACK["features/tips-packing.js\nrenderPacking()"]
+    end
+
+    %% ── js/features/weather.js ───────────────────────────────────
+    subgraph WEATHER["🌤️ js/features/weather.js"]
+        direction TB
+        wFETCH["fetchLiveWeather()\napi.open-meteo.com"]
     end
 
     %% ── js/currency.js ───────────────────────────────────────────
@@ -151,7 +159,7 @@ flowchart LR
     subgraph UI["🎛️ js/ui.js"]
         direction TB
         uTHEME["initTheme()\nsetTheme()\n'themechange' event"]
-        uLANG["initLanguageSelector()\nsetLanguage()"]
+        uLANG["initLanguageSelector()\nsetLanguage()\n'langchange' event"]
         uNAV["initNav()"]
         uPART["initParticles()"]
         uREV["initScrollReveal()"]
@@ -171,12 +179,14 @@ flowchart LR
         H_HERO["✨ Hero\n#hero · #particles"]
         H_NAV["🧭 Nav\n#main-nav · #nav-links\n#theme-toggle"]
         H_OV["🗺️ Overview\n#overview-grid · #route-stops"]
+        H_IT["📅 Itinerary\n#timeline · .day-card · .day-tab\n.day-weather · .day-map-*"]
         H_RMAP["🗾 Route Map\n#route-map"]
-        H_TIP["💡 Tips\n#tips-grid"]
-        H_IT["📅 Itinerary\n#timeline · .day-card · .day-tab\n.day-map-*"]
-        H_PACK["🧳 Packing\n#packing-grid"]
-        H_BUD["💰 Budget\n#budget-tbody · .converted-val · .live-rate-date"]
         H_HOT["🏨 Hotels\n#itinerary-hotels-grid"]
+        H_CAR["🚗 Car Rental\n#rental-search-card · #rental-booking"]
+        H_FLT["✈️ Flights\n#flights-section-content"]
+        H_BUD["💰 Budget\n#budget-tbody · .converted-val · .live-rate-date"]
+        H_TIP["💡 Tips\n#tips-grid"]
+        H_PACK["🧳 Packing\n#packing-grid"]
         H_LANG["🎌 Language\nbody.lang-* · .lang-switcher"]
         H_CURR["💱 Currency\n.currency-switcher"]
     end
@@ -186,21 +196,26 @@ flowchart LR
     BOOT --> RENDER
     BOOT --> CURR
     BOOT --> MAP
+    BOOT -. "600ms delay" .-> WEATHER
 
     %% ── Data feeds ───────────────────────────────────────────────
     SD --> rOV & rCAR & rTIP & rPACK & rBUD & rHOT
     SD --> mROUTE
-    ID --> rIT
-    ID --> mDAY
+    ID --> rIT & mDAY & wFETCH
+    FD --> rFLT
 
-    %% ── render.js → HTML ─────────────────────────────────────────
+    %% ── render.js + features → HTML ──────────────────────────────
     rOV   --> H_OV
-    rCAR  --> HTML
-    rTIP  --> H_TIP
     rIT   --> H_IT
-    rPACK --> H_PACK
-    rBUD  --> H_BUD
     rHOT  --> H_HOT
+    rCAR  --> H_CAR
+    rFLT  --> H_FLT
+    rBUD  --> H_BUD
+    rTIP  --> H_TIP
+    rPACK --> H_PACK
+
+    %% ── weather.js → HTML ────────────────────────────────────────
+    wFETCH -. "patches .day-weather badges" .-> H_IT
 
     %% ── currency.js → HTML ───────────────────────────────────────
     cINIT --> H_CURR
@@ -212,6 +227,7 @@ flowchart LR
 
     %% ── ui.js → HTML ─────────────────────────────────────────────
     uTHEME -. "'themechange' event → map style switch" .-> MAP
+    uLANG  -. "'langchange' event → popup & hint translation" .-> MAP
     uTHEME --> H_NAV
     uLANG  --> H_LANG
     uNAV   --> H_NAV
@@ -226,9 +242,9 @@ flowchart LR
     classDef section fill:#f0f7f0,stroke:#3a7d44,color:#1a3d1f
     classDef boot    fill:#01295C,stroke:#D4163C,color:#ffffff,font-weight:bold
 
-    class SD,ID data
-    class RENDER,CURR,UI,MAP module
-    class H_HERO,H_NAV,H_OV,H_RMAP,H_TIP,H_IT,H_PACK,H_BUD,H_HOT,H_LANG,H_CURR section
+    class SD,ID,FD data
+    class RENDER,WEATHER,CURR,UI,MAP module
+    class H_HERO,H_NAV,H_OV,H_IT,H_RMAP,H_HOT,H_CAR,H_FLT,H_BUD,H_TIP,H_PACK,H_LANG,H_CURR section
     class BOOT boot
 ```
 
@@ -238,10 +254,12 @@ flowchart LR
 
 - **MapLibre GL JS 4.7.1** — interactive WebGL maps (open source, no API key); version-pinned with SRI and precached for offline use
 - **OpenFreeMap** — free map tiles (Positron light / Fiord dark)
-- **open.er-api.com** — live JPY exchange rates
+- **Open-Meteo (`api.open-meteo.com`)** — live 16-day daily weather forecasts for Tokyo, Kawaguchiko, and Hakone, with automatic fallback to curated winter averages
+- **ExchangeRate-API (`open.er-api.com`)** — live JPY → HKD / GBP exchange rates
 - **Vanilla CSS (Modular Design System)** — custom properties, dark mode tokens, responsive layout
-- **Universal JavaScript Modules & Service Worker** — zero build step, PWA offline caching
+- **Classic Vanilla JavaScript (`defer`) & Service Worker (PWA)** — zero build step, `window.*` feature modules, offline precaching and runtime cache
 - **Google Fonts** — Inter + Noto Sans JP
+- **CI, Testing & Flight Tooling** — GitHub Actions & GitHub Pages (filtered `_site/` deploy with automatic `sw.js` `__BUILD__` SHA cache-busting), Node.js 22 (`scripts/validate.mjs` + `node:test`), and Python (`fast-flights`, `unittest`, `pre-commit`)
 
 ---
 
